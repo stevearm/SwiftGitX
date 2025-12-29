@@ -25,4 +25,17 @@ final class RepositoryFetchTests: SwiftGitXTest {
         let remoteBranch = try localRepository.branch.get(named: "origin/main")
         #expect(try remoteBranch.target.id == remoteRepository.HEAD.target.id)
     }
+
+    @Test() func fetchFromRealRemote() async throws {
+            let path = URL(fileURLWithPath: "/tmp/clone-and-fetch")
+            try FileManager.default.removeItem(at: path)
+            let repo = try Repository.create(at: path)
+
+            guard let remoteUrl = URL(string: "git@github.com:ibrahimcetin/SwiftGitX.git") else {
+                Issue.record("Must be real URL")
+                return
+            }
+            try repo.remote.add(named: "origin", at: remoteUrl)
+            try await repo.fetch()
+        }
 }
